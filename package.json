@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "assets:icons": "node scripts/build-icons.mjs",
     "assets:exterior": "node scripts/build-exterior-assets.mjs",
     "check:world": "node scripts/check-exterior.mjs && node scripts/check-exterior-terrain.mjs && node scripts/check-world-activities.mjs && node scripts/check-world-life.mjs && node scripts/check-exterior-life.mjs && node scripts/check-environment-encounters.mjs",
     "assets:interior": "node scripts/build-interior-assets.mjs",
