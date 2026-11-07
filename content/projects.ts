@@ -51,6 +51,22 @@ function project(repo: string, data: Pick<Project, "id" | "title" | "summary" | 
 // Fontes, revisões e método de contagem: docs/AUDITORIA-CONTEUDO.md.
 // status controla a exibição; development_stage descreve a maturidade real.
 export const projects: Project[] = [
+  project("michele-azeredo-lp", {
+    id: "michele-azeredo", title: "Michele Azeredo — Nefrologia Veterinária", category: "Sites institucionais",
+    summary: "Landing page para apresentar a atuação em nefrologia e urologia veterinária e facilitar o agendamento pelo WhatsApp.",
+    problem: "Apresentar os serviços, a trajetória profissional e as modalidades de atendimento de forma clara para tutores e veterinários.",
+    solution: "Página responsiva com identidade visual própria, apresentação profissional, abas de atendimento, conteúdo educativo, FAQ e chamadas de contato.",
+    role: "Desenvolvimento da landing page, layout responsivo, interações e configuração de publicação.",
+    technologies: ["HTML5", "CSS3", "JavaScript", "Vercel"],
+    features: ["Menu responsivo e navegação por seções", "Agendamento pelo WhatsApp com mensagem pré-definida", "Abas de atendimento com navegação por teclado", "FAQ expansível", "Carrossel de conteúdo educativo", "Animações com respeito à preferência de movimento reduzido", "Fontes e imagens locais", "Páginas de privacidade e erro 404"],
+    backend: ["Site estático, sem API, banco de dados ou autenticação de aplicação."],
+    integrations: ["Links para WhatsApp para agendar atendimento."],
+    deployment: "Site publicado na Vercel, com configuração de URLs limpas e página 404.",
+    development_stage: "Landing page publicada",
+    testing: { suites: [], description: "Não foi identificada uma suíte de testes automatizados no projeto consultado.", verified_on: "2026-11-07" },
+    live_url: "https://michele-azeredo-lp.vercel.app/", repository_url: null,
+    thumbnail_url: "/projects/michele-azeredo.webp", featured: true, display_order: 0,
+  }),
   project("SPA-express-cambucas", {
     id: "spa-express", title: "SPA Express Cambucás", category: "Aplicações web",
     summary: "Agendamento e gestão de SPA com portais de clientes, profissionais e administração.",

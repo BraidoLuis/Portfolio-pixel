@@ -18,7 +18,7 @@ const { filterProjects, getTestingIndicator } = loadTypeScript("components/portf
 const all = { category: "Todos", query: "", featuredOnly: false };
 assert.equal(new Set(projects.map(project => project.id)).size, projects.length, "Project IDs must be unique");
 assert.equal(new Set(projects.map(project => project.slug)).size, projects.length, "Project slugs must be unique");
-assert.equal(projects.length, 24, "All projects in the audited inventory must be represented");
+assert.equal(projects.length, 25, "All projects in the audited inventory must be represented");
 for (const project of projects) {
   if (project.repository_url !== null) assert.match(project.repository_url, /^https:\/\/github\.com\/BraidoLuis\/[^/]+$/, "Use a specific repository link when publicly available");
   for (const key of ["summary", "problem", "solution", "role", "development_stage"]) assert(project[key].trim(), `${project.id}: missing ${key}`);
@@ -27,6 +27,11 @@ for (const project of projects) {
   if (project.thumbnail_url) assert((await import("node:fs")).existsSync(`public${project.thumbnail_url}`), `Missing project image: ${project.id}`);
 }
 assert.equal(filterProjects(projects, all).length, projects.length);
+const michele = projects.find(project => project.id === "michele-azeredo");
+assert(michele, "Michele landing page must be included");
+assert.deepEqual(filterProjects(projects, { ...all, category: "Sites institucionais", query: "Michele", featuredOnly: true }).map(project => project.id), [michele.id]);
+assert.deepEqual(getProjectLinks(michele), [{ kind: "live", label: "Ambiente publicado", href: "https://michele-azeredo-lp.vercel.app/" }]);
+assert.equal(getTestingIndicator(michele.testing), null, "Do not invent a test count for the landing page");
 assert.deepEqual(filterProjects(projects, { ...all, query: "ARQUITETURA" }).map(project => project.id), ["nb-arquitetura"]);
 assert(filterProjects(projects, { ...all, query: "visao" }).every(project => project.category === "Visão computacional"));
 assert.equal(filterProjects(projects, { ...all, query: "nothing-matches-this" }).length, 0);
