@@ -1,9 +1,9 @@
 export type ProjectStatus = "draft" | "published" | "archived";
-export type ProjectCategory = "Aplicações web" | "Sites institucionais" | "Visão computacional" | "Acadêmicos e estudos" | "Jogos";
+export type ProjectCategory = "Aplicações web" | "Sites institucionais" | "Lojas Shopify" | "Visão computacional" | "Acadêmicos e estudos" | "Jogos";
 export type ProjectTesting = {
   suites: { label: string; count: number; kind: "tests" | "scripts" }[];
   description: string;
-  verified_on: string;
+  verified_on: string | null;
 };
 export type Project = {
   id: string;
@@ -25,6 +25,7 @@ export type Project = {
   live_url: string | null;
   repository_url: string | null;
   thumbnail_url: string | null;
+  thumbnail_background?: "dark";
   status: ProjectStatus;
   featured: boolean;
   display_order: number;
@@ -37,16 +38,37 @@ const noSuite: ProjectTesting = {
   verified_on: verifiedOn,
 };
 
-function project(repo: string, data: Pick<Project, "id" | "title" | "summary" | "problem" | "solution" | "role" | "technologies" | "features" | "category" | "development_stage" | "display_order"> & Partial<Project>): Project {
+function project(repo: string | null, data: Pick<Project, "id" | "title" | "summary" | "problem" | "solution" | "role" | "technologies" | "features" | "category" | "development_stage" | "display_order"> & Partial<Project>): Project {
   return {
     slug: data.id, status: "published", featured: false,
     backend: ["Execução local, sem API, banco de dados ou autenticação de aplicação."],
     integrations: [], deployment: null, limitations: [], testing: noSuite,
     live_url: null, thumbnail_url: null,
-    repository_url: `https://github.com/BraidoLuis/${repo}`,
+    repository_url: repo ? `https://github.com/BraidoLuis/${repo}` : null,
     ...data,
   };
 }
+
+const testsNotReviewed: ProjectTesting = {
+  suites: [],
+  description: "Suíte de testes não avaliada para este projeto.",
+  verified_on: null,
+};
+
+// Lojas do catálogo do portfólio profissional.
+const shopifyStorefronts = [
+  { id: "shopify-goodr", title: "Goodr", url: "https://www.goodr.com.br/", image: "/projects/shopify/goodr.png" },
+  { id: "shopify-sportbr", title: "SPORTBR", url: "https://www.sportbr.com.br/", image: "/projects/shopify/sportbr.png" },
+  { id: "shopify-marina", title: "Marina Schaffa", url: "https://marinaschaffa.com/", image: "/projects/shopify/marina.png" },
+  { id: "shopify-minidini", title: "Minidini", url: "https://www.minidini.com.br/", image: "/projects/shopify/minidini.png" },
+  { id: "shopify-kause", title: "Kause", url: "https://kause.com.br/", image: "/projects/shopify/kause.png", background: "dark" },
+  { id: "shopify-soleah", title: "Soleah", url: "https://www.soleah.com.br/", image: "/projects/shopify/soleah.png" },
+  { id: "shopify-neriage", title: "Neriage", url: "https://www.neriage.com.br/", image: "/projects/shopify/neriage.svg", background: "dark" },
+  { id: "shopify-fitdance", title: "FitDance", url: "https://store.fitdance.com/", image: "/projects/shopify/fitdance.png" },
+  { id: "shopify-up2you", title: "Up2you", url: "https://up2youcosmetics.com.br/", image: "/projects/shopify/up2you.png" },
+  { id: "shopify-mabo", title: "Mabô", url: "https://maborio.com.br/", image: "/projects/shopify/mabo.png" },
+  { id: "shopify-lu-papaspyrou", title: "Lu Papaspyrou", url: "https://lupapaspyrou.com.br/", image: "/projects/shopify/lu-papaspyrou.png", background: "dark" },
+] as const;
 
 // Fontes, revisões e método de contagem: docs/AUDITORIA-CONTEUDO.md.
 // status controla a exibição; development_stage descreve a maturidade real.
@@ -64,7 +86,7 @@ export const projects: Project[] = [
     deployment: "Site publicado na Vercel, com configuração de URLs limpas e página 404.",
     development_stage: "Landing page publicada",
     testing: { suites: [], description: "Não foi identificada uma suíte de testes automatizados no projeto consultado.", verified_on: "2026-11-07" },
-    live_url: "https://michele-azeredo-lp.vercel.app/", repository_url: null,
+    live_url: "https://micheleazeredo.com.br/", repository_url: null,
     thumbnail_url: "/projects/michele-azeredo.webp", featured: true, display_order: 0,
   }),
   project("SPA-express-cambucas", {
@@ -348,4 +370,112 @@ export const projects: Project[] = [
     limitations: ["As listas não persistem após reiniciar o servidor.", "O código prepara registros e atualiza consentimento; o envio efetivo de e-mails não está implementado na revisão consultada.", "Não foram confirmados deploy público nem operação em produção."],
     repository_url: null, live_url: null, thumbnail_url: null, display_order: 24,
   }),
+
+  project(null, {
+    id: "dra-livia-lourenco", title: "Dra. Lívia Lourenço", category: "Sites institucionais",
+    summary: "Página de atendimento veterinário em Carmo/RJ e região.",
+    problem: "Reunir informações sobre o atendimento em uma página acessível ao público.",
+    solution: "Apresentação dos serviços para cães e gatos. Agendamento de consultas pelo WhatsApp.",
+    role: "Desenvolvimento do site.",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    features: ["Apresentação dos serviços para cães e gatos","Agendamento de consultas pelo WhatsApp"],
+    backend: ["Site estático."],
+    development_stage: "Site publicado",
+    testing: testsNotReviewed,
+    live_url: "https://dra-livia-lourenco.vercel.app/", thumbnail_url: "/projects/dra-livia-lourenco.webp", display_order: 25,
+  }),
+  project("dra-marcella-braga", {
+    id: "dra-marcella-braga", title: "Dra. Marcella Braga", category: "Sites institucionais",
+    summary: "Página de dermatologia e alergologia veterinária no Rio de Janeiro.",
+    problem: "Reunir informações sobre o atendimento em uma página acessível ao público.",
+    solution: "Apresentação das consultas para cães e gatos. Divulgação do curso de aperfeiçoamento em dermatologia veterinária.",
+    role: "Desenvolvimento do site.",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    features: ["Apresentação das consultas para cães e gatos","Divulgação do curso de aperfeiçoamento em dermatologia veterinária"],
+    backend: ["Site estático."],
+    development_stage: "Site publicado",
+    testing: testsNotReviewed,
+    live_url: "https://dra-marcella-braga.vercel.app/", thumbnail_url: "/projects/dra-marcella-braga.jpg", display_order: 26,
+  }),
+  project("selvagem-veterinaria", {
+    id: "selvagem-veterinaria", title: "Selvagem Veterinária", category: "Sites institucionais",
+    summary: "Site de atendimento a animais silvestres e pets não convencionais em Cabo Frio.",
+    problem: "Reunir informações sobre o atendimento em uma página acessível ao público.",
+    solution: "Apresentação do atendimento a aves, répteis e pequenos mamíferos. Informações de localização e contato.",
+    role: "Desenvolvimento do site.",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    features: ["Apresentação do atendimento a aves, répteis e pequenos mamíferos","Informações de localização e contato"],
+    backend: ["Site estático."],
+    development_stage: "Código público",
+    testing: testsNotReviewed,
+    display_order: 27,
+  }),
+  project("instituto-clinico-cortez", {
+    id: "instituto-clinico-cortez", title: "Instituto Clínico Cortez", category: "Sites institucionais",
+    summary: "Site de neuropsicologia e neuromodulação em Manaus.",
+    problem: "Reunir informações sobre o atendimento em uma página acessível ao público.",
+    solution: "Apresentação de psicoterapia e avaliação neuropsicológica. Informações sobre tDCS, neurofeedback e biofeedback.",
+    role: "Desenvolvimento do site.",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    features: ["Apresentação de psicoterapia e avaliação neuropsicológica","Informações sobre tDCS, neurofeedback e biofeedback"],
+    backend: ["Site estático."],
+    development_stage: "Código público",
+    testing: testsNotReviewed,
+    display_order: 28,
+  }),
+  project("clinica-medicina-respiratoria", {
+    id: "clinica-medicina-respiratoria", title: "Clínica Medicina Respiratória", category: "Sites institucionais",
+    summary: "Site da clínica de pneumologia do Dr. Rafael Vargas em Cabo Frio.",
+    problem: "Reunir informações sobre o atendimento em uma página acessível ao público.",
+    solution: "Apresentação dos exames e da fisioterapia cardiopulmonar. Contato da clínica por WhatsApp e telefone.",
+    role: "Desenvolvimento do site.",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    features: ["Apresentação dos exames e da fisioterapia cardiopulmonar","Contato da clínica por WhatsApp e telefone"],
+    backend: ["Site estático."],
+    development_stage: "Código público",
+    testing: testsNotReviewed,
+    display_order: 29,
+  }),
+  project("medmarthavet", {
+    id: "medmarthavet", title: "MedMarthaVet — Martha da Cunha", category: "Sites institucionais",
+    summary: "Site profissional da médica veterinária Martha da Cunha.",
+    problem: "Reunir informações sobre o atendimento em uma página acessível ao público.",
+    solution: "Apresentação profissional. Conteúdos sobre vacinação, saúde renal e cuidados com cães e gatos.",
+    role: "Desenvolvimento do site.",
+    technologies: ["HTML", "CSS", "JavaScript"],
+    features: ["Apresentação profissional","Conteúdos sobre vacinação, saúde renal e cuidados com cães e gatos"],
+    backend: ["Site estático."],
+    development_stage: "Código público",
+    testing: testsNotReviewed,
+    display_order: 30,
+  }),
+  project(null, {
+    id: "vox-plus", title: "Vox+", category: "Sites institucionais",
+    summary: "Site institucional da produtora de conteúdo Vox+.",
+    problem: "Apresentar a produtora e seu trabalho em um site institucional.",
+    solution: "Site para apresentar a Vox+ e facilitar o acesso ao seu trabalho.",
+    role: "Participação no desenvolvimento do site institucional.",
+    technologies: ["Desenvolvimento web"],
+    features: ["Apresentação institucional da produtora"],
+    backend: ["Arquitetura interna não documentada no portfólio profissional."],
+    development_stage: "Site publicado",
+    testing: testsNotReviewed,
+    live_url: "https://voxplus.com.br/", thumbnail_url: "/projects/shopify/vox.svg", display_order: 31,
+  }),
+  ...shopifyStorefronts.map((store, index) => project(null, {
+    id: store.id, title: store.title, category: "Lojas Shopify",
+    summary: `Participação no desenvolvimento da loja Shopify ${store.title}.`,
+    problem: "Apresentar o catálogo da marca e oferecer um canal de venda online.",
+    solution: "Loja virtual publicada na plataforma Shopify.",
+    role: "Participação no desenvolvimento da loja Shopify.",
+    technologies: ["Shopify"],
+    features: ["Vitrine online da marca"],
+    backend: ["Plataforma de comércio eletrônico Shopify."],
+    development_stage: "Loja publicada",
+    testing: testsNotReviewed,
+    live_url: store.url,
+    thumbnail_url: store.image,
+    thumbnail_background: "background" in store ? store.background : undefined,
+    display_order: 32 + index,
+  })),
 ];

@@ -18,7 +18,7 @@ const { filterProjects, getTestingIndicator } = loadTypeScript("components/portf
 const all = { category: "Todos", query: "", featuredOnly: false };
 assert.equal(new Set(projects.map(project => project.id)).size, projects.length, "Project IDs must be unique");
 assert.equal(new Set(projects.map(project => project.slug)).size, projects.length, "Project slugs must be unique");
-assert.equal(projects.length, 25, "All projects in the audited inventory must be represented");
+assert.equal(projects.length, 43, "All projects in the audited inventory must be represented");
 for (const project of projects) {
   if (project.repository_url !== null) assert.match(project.repository_url, /^https:\/\/github\.com\/BraidoLuis\/[^/]+$/, "Use a specific repository link when publicly available");
   for (const key of ["summary", "problem", "solution", "role", "development_stage"]) assert(project[key].trim(), `${project.id}: missing ${key}`);
@@ -30,7 +30,7 @@ assert.equal(filterProjects(projects, all).length, projects.length);
 const michele = projects.find(project => project.id === "michele-azeredo");
 assert(michele, "Michele landing page must be included");
 assert.deepEqual(filterProjects(projects, { ...all, category: "Sites institucionais", query: "Michele", featuredOnly: true }).map(project => project.id), [michele.id]);
-assert.deepEqual(getProjectLinks(michele), [{ kind: "live", label: "Ambiente publicado", href: "https://michele-azeredo-lp.vercel.app/" }]);
+assert.deepEqual(getProjectLinks(michele), [{ kind: "live", label: "Ambiente publicado", href: "https://micheleazeredo.com.br/" }]);
 assert.equal(getTestingIndicator(michele.testing), null, "Do not invent a test count for the landing page");
 assert.deepEqual(filterProjects(projects, { ...all, query: "ARQUITETURA" }).map(project => project.id), ["nb-arquitetura"]);
 assert(filterProjects(projects, { ...all, query: "visao" }).every(project => project.category === "Visão computacional"));
@@ -50,12 +50,18 @@ assert(shopify, "Shopify integration must be included");
 assert.equal(shopify.repository_url, null, "Do not expose the non-public repository link");
 assert.deepEqual(getProjectLinks(shopify), [], "Unconfirmed live/repository URLs must stay hidden");
 assert.equal(getTestingIndicator(shopify.testing), null, "Do not invent a test count for Shopify");
-assert.deepEqual(filterProjects(projects, { ...all, query: "Shopify" }).map(project => project.id), [shopify.id]);
+const shopifyStores = filterProjects(projects, { ...all, category: "Lojas Shopify", query: "Shopify" });
+assert.equal(shopifyStores.length, 11);
+assert(shopifyStores.every(project => project.live_url && project.thumbnail_url && project.repository_url === null));
+assert.equal(filterProjects(projects, { ...all, query: "Shopify" }).length, shopifyStores.length + 1);
 console.log("Catalog passed: inventory, metadata, image paths, specific links, combined filters, search and test/script indicators.");
 
 const { skills, experiences, certifications } = loadTypeScript("content/portfolio.ts");
 const projectIds = new Set(projects.map(project => project.id));
 const certificateIds = new Set(certifications.map(item => item.id));
+assert.equal(certifications.length, 7, "Include all credentials listed on LinkedIn");
+assert.equal(certificateIds.size, certifications.length, "Certification IDs must be unique");
+assert(certifications.every(item => item.issued_on && item.credential_url && new URL(item.credential_url).protocol === "https:"));
 assert.equal(new Set(skills.map(skill => skill.id)).size, skills.length, "Skill IDs must be unique");
 assert.equal(new Set(experiences.map(experience => experience.id)).size, experiences.length, "Experience IDs must be unique");
 for (const item of [...skills, ...experiences]) {

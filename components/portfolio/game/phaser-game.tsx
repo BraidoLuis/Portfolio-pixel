@@ -115,7 +115,10 @@ export function PhaserGame({ character }: PhaserGameProps) {
           if (this.interactionGate.tap(this.time.now)) this.interact();
         };
         private onKeyboardInteract = (event: KeyboardEvent) => {
-          if (this.interactionGate.press(event.code, event.repeat, this.time.now)) this.interact();
+          if (this.pausedByPanel || this.transitioning || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (!this.interactionGate.press(event.code, event.repeat, this.time.now)) return;
+          event.preventDefault();
+          this.interact();
         };
         private onKeyboardRelease = (event: KeyboardEvent) => this.interactionGate.release(event.code);
         private onEscape = (event: KeyboardEvent) => {
@@ -134,6 +137,8 @@ export function PhaserGame({ character }: PhaserGameProps) {
         };
         private onPanelState = (event: Event) => {
           this.pausedByPanel = (event as CustomEvent<{ paused: boolean }>).detail.paused;
+          if (this.pausedByPanel) this.input.keyboard?.disableGlobalCapture();
+          else this.input.keyboard?.enableGlobalCapture();
           this.updateHighlight();
         };
         private onZoomRequest = (event: Event) => {
@@ -271,6 +276,7 @@ export function PhaserGame({ character }: PhaserGameProps) {
           this.updateHighlight();
           this.cursors = this.input.keyboard!.createCursorKeys();
           this.keys = this.input.keyboard!.addKeys("W,A,S,D") as typeof this.keys;
+          if (this.pausedByPanel) this.input.keyboard!.disableGlobalCapture();
           this.input.keyboard!.on("keydown-E", this.onKeyboardInteract);
           this.input.keyboard!.on("keydown-SPACE", this.onKeyboardInteract);
           this.input.keyboard!.on("keyup-E", this.onKeyboardRelease);

@@ -55,7 +55,7 @@ npm run start
 Consulte [docs/PROJETOS.md](docs/PROJETOS.md) para cadastrar um projeto e
 [docs/CUSTOMIZACAO.md](docs/CUSTOMIZACAO.md) para alterar o jogo.
 
-O baú reúne 24 projetos, com busca, categorias, destaques e detalhes de
+O baú reúne 43 projetos, com busca, categorias, destaques e detalhes de
 funcionalidades, backend, integrações e testes. Fontes, contagens e pendências
 de acesso estão em [docs/AUDITORIA-CONTEUDO.md](docs/AUDITORIA-CONTEUDO.md).
 

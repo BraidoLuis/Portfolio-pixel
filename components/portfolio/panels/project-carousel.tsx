@@ -57,7 +57,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         <PanelFrame>
           <DialogHeader className="mb-5 text-left">
             <PanelKicker>Baú de projetos</PanelKicker>
-            <DialogTitle>Projetos</DialogTitle>
+            <DialogTitle tabIndex={-1}>Projetos</DialogTitle>
             <DialogDescription>Escolha uma missão. Abra os detalhes para conhecer as funcionalidades, integrações e testes.</DialogDescription>
           </DialogHeader>
 
@@ -161,7 +161,7 @@ export function ProjectDetails({ project, onBack, backLabel = "Voltar aos projet
         <DetailSection title="Testes e verificações">
           {project.testing.suites.length > 0 && <DetailList items={project.testing.suites.map(suite => `${suite.count} ${suite.kind === "scripts" ? "scripts" : "testes"} — ${suite.label}`)} />}
           <p className="mt-2">{project.testing.description}</p>
-          <p className="mt-2 text-sm">Definições conferidas em {project.testing.verified_on.split("-").reverse().join("/")}.</p>
+          {project.testing.verified_on && <p className="mt-2 text-sm">Definições conferidas em {project.testing.verified_on.split("-").reverse().join("/")}.</p>}
         </DetailSection>
         {project.limitations.length > 0 && <DetailSection title="Estado atual e próximos passos"><DetailList items={project.limitations} /></DetailSection>}
         <ProjectLinks project={project} />
@@ -172,7 +172,7 @@ export function ProjectDetails({ project, onBack, backLabel = "Voltar aos projet
 
 function ProjectImage({ project, large = false }: { project: Project; large?: boolean }) {
   if (!project.thumbnail_url) return null;
-  return <div className={`w-full border-[3px] border-[#6f3c24] bg-[#ffedbd] bg-contain bg-center bg-no-repeat ${large ? "h-52 sm:h-64" : "h-28"}`}
+  return <div className={`w-full border-[3px] border-[#6f3c24] ${project.thumbnail_background === "dark" ? "bg-[#33241b]" : "bg-[#ffedbd]"} bg-contain bg-center bg-no-repeat ${large ? "h-52 sm:h-64" : "h-28"}`}
     style={{ backgroundImage: `url(${project.thumbnail_url})` }} role="img" aria-label={`Imagem do projeto ${project.title}`} />;
 }
 

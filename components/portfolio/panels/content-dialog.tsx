@@ -39,6 +39,13 @@ export function ContentDialog({ projects, portalContainer, returnFocusRef }: { p
     <Dialog open={Boolean(activePanel)} onOpenChange={(open) => !open && closePanel()}>
       <DialogContent
         portalContainer={portalContainer}
+        onOpenAutoFocus={(event) => {
+          if (activePanel !== "projects" || !(event.target instanceof HTMLElement)) return;
+          const heading = event.target.querySelector<HTMLElement>("[data-slot=dialog-title]");
+          if (!heading) return;
+          event.preventDefault();
+          heading.focus({ preventScroll: true });
+        }}
         onCloseAutoFocus={(event) => {
           if (!returnFocusRef?.current) return;
           event.preventDefault();
